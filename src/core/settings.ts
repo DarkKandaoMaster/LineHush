@@ -9,6 +9,7 @@ export interface Settings {
    * MIN_FONT_SIZE..MAX_FONT_SIZE.
    */
   fontSizePt: number;
+  theme: Theme;
   /**
    * 打开文件（双击 .hush、再次启动时带文件）：在最近使用的窗口里开新标签页，
    * 还是开新窗口。Ctrl+O 不受影响。
@@ -63,6 +64,8 @@ export type OpenFile = "tab" | "window";
 const OPEN_FILE_VALUES: readonly OpenFile[] = ["tab", "window"];
 export type Startup = "newWindow" | "lastSession";
 const STARTUP_VALUES: readonly Startup[] = ["newWindow", "lastSession"];
+export type Theme = "light" | "dark" | "system";
+const THEME_VALUES: readonly Theme[] = ["light", "dark", "system"];
 
 /**
  * Rust stores settings.json as it is and only reads `openFile`, `startup` and
@@ -74,6 +77,7 @@ const STARTUP_VALUES: readonly Startup[] = ["newWindow", "lastSession"];
 export const DEFAULT_SETTINGS: Settings = {
   fontFamily: "微软雅黑",
   fontSizePt: 10,
+  theme: "light",
   openFile: "tab",
   startup: "newWindow",
   caretWidth: "thin",
@@ -95,14 +99,14 @@ const FALLBACK_FONTS = [
 
 /**
  * Any stored or typed value made valid: size rounded to 0.1 and clamped, an
- * empty font is the default, an unknown `openFile`, `startup`, `caretWidth`,
- * `selectionCorners`, `marginSelection` or `defaultFileName` is the default;
+ * empty font uses the default, and unknown options use their defaults;
  * `checkUpdates` is off only when it is `false`.
  */
 export function normalizeSettings(value: unknown): Settings {
   const input = (typeof value === "object" && value !== null ? value : {}) as {
     fontFamily?: unknown;
     fontSizePt?: unknown;
+    theme?: unknown;
     openFile?: unknown;
     startup?: unknown;
     caretWidth?: unknown;
@@ -119,6 +123,7 @@ export function normalizeSettings(value: unknown): Settings {
     fontSizePt: Number.isFinite(size)
       ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size * 10) / 10))
       : DEFAULT_SETTINGS.fontSizePt,
+    theme: THEME_VALUES.find((value) => value === input.theme) ?? DEFAULT_SETTINGS.theme,
     openFile: OPEN_FILE_VALUES.find((value) => value === input.openFile) ??
       DEFAULT_SETTINGS.openFile,
     startup: STARTUP_VALUES.find((value) => value === input.startup) ??

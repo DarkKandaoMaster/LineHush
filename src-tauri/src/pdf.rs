@@ -35,7 +35,7 @@ const MARGIN: f64 = 0.59;
 pub struct PrintJob(Mutex<Option<(String, String)>>);
 
 /// `linehush-print` 协议：`/doc.html` 为待打印页面，`/image/<id>` 为正在导出的
-/// 标签页中的原图，`/poster/<id>` 为其中视频的封面，其他路径（及找不到的图）404。
+/// 标签页中的原图，`/poster/<id>` 为其中视频的封面，`/fonts/…` 提供内置字体。
 pub fn protocol(
     ctx: UriSchemeContext<'_, Wry>,
     request: Request<Vec<u8>>,
@@ -47,6 +47,9 @@ pub fn protocol(
     tauri::async_runtime::spawn_blocking(move || responder.respond(serve(&app, &path)));
 }
 fn serve(app: &AppHandle, path: &str) -> Response<Vec<u8>> {
+    if path.starts_with("/fonts/") {
+        return serve_font_asset(app, path);
+    }
     let Some((tab, html)) = lock(&app.state::<PrintJob>().0).clone() else {
         return status(StatusCode::NOT_FOUND);
     };
@@ -81,6 +84,33 @@ fn serve(app: &AppHandle, path: &str) -> Response<Vec<u8>> {
         .header(header::CONTENT_TYPE, mime)
         .body(bytes)
         .unwrap_or_else(|_| status(StatusCode::INTERNAL_SERVER_ERROR))
+}
+fn serve_font_asset(app: &AppHandle, path: &str) -> Response<Vec<u8>> {
+    let mime = match path {
+        "/fonts/maple-mono.css" => "text/css; charset=utf-8",
+        "/fonts/MapleMonoNormal-CN-Regular.woff2"
+        | "/fonts/MapleMonoNormal-CN-Regular-unhinted.woff2" => "font/woff2",
+        _ => return status(StatusCode::NOT_FOUND),
+    };
+    // The development webview loads from Vite, so Tauri has no embedded assets.
+    #[cfg(dev)]
+    let bytes = {
+        let _ = app;
+        let public = Path::new(env!("CARGO_MANIFEST_DIR")).join("../public");
+        fs::read(public.join(&path[1..])).ok()
+    };
+    #[cfg(not(dev))]
+    let bytes = app
+        .asset_resolver()
+        .get(path.to_owned())
+        .map(|asset| asset.bytes);
+    match bytes {
+        Some(bytes) => Response::builder()
+            .header(header::CONTENT_TYPE, mime)
+            .body(bytes)
+            .unwrap_or_else(|_| status(StatusCode::INTERNAL_SERVER_ERROR)),
+        None => status(StatusCode::NOT_FOUND),
+    }
 }
 fn status(code: StatusCode) -> Response<Vec<u8>> {
     let mut response = Response::new(Vec::new());
@@ -184,9 +214,9 @@ unsafe fn print_to_pdf(
         Microsoft::Web::WebView2::Win32::{
             ICoreWebView2Environment6, ICoreWebView2_7, COREWEBVIEW2_PRINT_ORIENTATION_PORTRAIT,
         },
-        PrintToPdfCompletedHandler,
+        CallDevToolsProtocolMethodCompletedHandler, PrintToPdfCompletedHandler,
     };
-    use windows::core::{Interface, HSTRING, PCWSTR};
+    use windows::core::{w, Interface, HSTRING, PCWSTR};
 
     let core: ICoreWebView2_7 = webview.controller().CoreWebView2()?.cast()?;
     let environment: ICoreWebView2Environment6 = webview.environment().cast()?;
@@ -201,6 +231,7 @@ unsafe fn print_to_pdf(
     settings.SetShouldPrintBackgrounds(false)?;
     settings.SetShouldPrintHeaderAndFooter(false)?;
     let shown_path = shown(path);
+    let failed = done.clone();
     let handler = PrintToPdfCompletedHandler::create(Box::new(move |result, successful| {
         let _ = done.send(match result {
             Err(e) => Err(format!("无法写入 {shown_path}：{}", hresult(&e))),
@@ -212,7 +243,24 @@ unsafe fn print_to_pdf(
         Ok(())
     }));
     let file = HSTRING::from(path.as_os_str());
-    core.PrintToPdf(PCWSTR(file.as_ptr()), &settings, &handler)
+    // A hidden print window may not have started loading its font at NavigationCompleted.
+    let print = core.clone();
+    let fonts = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(move |result, _| {
+        let result =
+            result.and_then(|()| print.PrintToPdf(PCWSTR(file.as_ptr()), &settings, &handler));
+        if let Err(e) = result {
+            let _ = failed.send(Err(format!("无法导出 PDF：{}", hresult(&e))));
+        }
+        Ok(())
+    }));
+    core.CallDevToolsProtocolMethod(
+        w!("Runtime.evaluate"),
+        w!(r#"{
+          "expression":"(async () => { const style = getComputedStyle(document.body); await document.fonts.load(style.fontSize + ' ' + style.fontFamily).catch(() => []); await document.fonts.ready; return true; })()",
+          "awaitPromise":true
+        }"#),
+        &fonts,
+    )
 }
 /// Win32 错误码（0x8007xxxx）按 errors.rs 译成中文，其他 HRESULT 原样显示。
 fn hresult(e: &windows::core::Error) -> String {

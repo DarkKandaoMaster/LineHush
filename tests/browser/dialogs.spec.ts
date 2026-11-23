@@ -102,8 +102,8 @@ async function clickMask(page: Page) {
 }
 
 /**
- * 整页截图（存到 `file`），取标题栏拖动区中间一列 y = 0…59 的灰度：标题栏与内容区之间
- * 不能有没盖到或盖了两层的行。
+ * 整页截图（存到 `file`），取标题栏拖动区中间一列 y = 0…49 的灰度，避开对话框阴影。
+ * 标题栏与内容区之间不能有没盖到或盖了两层的行。
  */
 async function column(page: Page, file: string) {
   const shot = await page.screenshot({ path: file });
@@ -117,8 +117,8 @@ async function column(page: Page, file: string) {
       const canvas = new OffscreenCanvas(image.width, image.height);
       const context = canvas.getContext("2d")!;
       context.drawImage(image, 0, 0);
-      const { data: px } = context.getImageData(x, 0, 1, 60);
-      return Array.from({ length: 60 }, (_, y) => px[y * 4]);
+      const { data: px } = context.getImageData(x, 0, 1, 50);
+      return Array.from({ length: 50 }, (_, y) => px[y * 4]);
     },
     { data: shot.toString("base64"), x },
   );
@@ -234,6 +234,63 @@ test("设置：非模态，页面其余部分 inert、标题栏可用且盖同�
   await editorOf(page).click();
   await page.keyboard.type("x");
   expect(errors).toEqual([]);
+});
+
+test("编辑器字体：下拉菜单显示两款内置字体，Esc 先关菜单，正文可以加载字体", async ({ page }) => {
+  await load(page);
+  await page.locator(".settings-button").click();
+  const dialog = page.getByRole("dialog", { name: "设置" });
+  const font = dialog.getByRole("combobox", { name: "编辑器字体" });
+  await expect(font).toHaveValue("微软雅黑");
+  if (await page.evaluate(() => CSS.supports("appearance", "base-select"))) {
+    await font.press("Space");
+    await expect(font).toHaveCSS("appearance", "base-select");
+    await expect(font.locator("option").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+  }
+  for (const name of ["Maple Mono Normal CN", "Maple Mono Normal CN（无 Hinting）"]) {
+    await font.selectOption(name);
+    const family = () => page.locator(".tiptap").evaluate((el) =>
+      getComputedStyle(el).fontFamily.split(",")[0].replaceAll('"', ""),
+    );
+    await expect.poll(family).toBe(name);
+    const loaded = await page.evaluate(async (name) => {
+      const faces = await document.fonts.load(`13px "${name}"`, "LineHush 正文");
+      return faces.some((face) => face.status === "loaded");
+    }, name);
+    expect(loaded).toBe(true);
+  }
+  await font.selectOption("");
+  const customFont = dialog.getByRole("textbox", { name: "字体名称" });
+  await expect(customFont).toBeFocused();
+  await customFont.fill("Courier");
+  await customFont.press("Enter");
+  await expect(page.locator(".tiptap")).toHaveCSS("font-family", /^Courier[",]/);
+  await dialog.getByRole("button", { name: "恢复默认" }).click();
+  await expect(font).toHaveValue("微软雅黑");
+  await expect(customFont).toBeHidden();
+});
+
+test("主题：浅色独立于系统，暗色模式立即应用，跟随系统响应外观变化并写入设置", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await load(page);
+  const root = page.locator("html");
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await page.locator(".settings-button").click();
+  const dialog = page.getByRole("dialog", { name: "设置" });
+  const font = dialog.getByRole("combobox");
+  await dialog.getByRole("radio", { name: "暗色" }).check();
+  await expect(font).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator(".tiptap")).toHaveCSS("color", "rgb(241, 241, 241)");
+  await dialog.getByRole("radio", { name: "跟随系统" }).check();
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await dialog.getByRole("button", { name: "关闭" }).click();
+  await expect.poll(() => calls(page, "write_settings")).toContainEqual(
+    expect.objectContaining({ settings: expect.objectContaining({ theme: "system" }) }),
+  );
 });
 
 test("设置开着时按标题栏 ×：先关掉设置，再走正常的关窗流程（有修改则询问）", async ({

@@ -27,15 +27,15 @@ const FILE_ICON = (
   <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
     <path
       d="M12 4.5h16.5L38 14v29.5H12z"
-      fill="#fff"
-      stroke="#0067c0"
+      fill="var(--surface-control)"
+      stroke="var(--focus)"
       strokeWidth="2"
       strokeLinejoin="round"
     />
     <path
       d="M28 4.5V14.5h10"
       fill="none"
-      stroke="#0067c0"
+      stroke="var(--focus)"
       strokeWidth="2"
       strokeLinejoin="round"
     />

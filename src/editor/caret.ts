@@ -286,6 +286,7 @@ class Drawing {
     this.resize = new win.ResizeObserver(() => this.draw(false));
     this.resize.observe(view.dom);
     win.addEventListener(LAYOUT_CHANGED, this.onLayout);
+    doc.fonts.addEventListener("loadingdone", this.onLayout);
     view.dom.addEventListener("focus", this.onFocus);
     view.dom.addEventListener("blur", this.onFocus);
     view.dom.addEventListener("compositionstart", this.onCompositionStart);
@@ -439,6 +440,7 @@ class Drawing {
     this.scroller?.removeEventListener("scroll", this.onScroll);
     this.media?.removeEventListener("change", this.onMedia);
     win?.removeEventListener(LAYOUT_CHANGED, this.onLayout);
+    this.view.dom.ownerDocument.fonts.removeEventListener("loadingdone", this.onLayout);
     win?.removeEventListener("mouseup", this.onLayout);
     this.view.dom.removeEventListener("focus", this.onFocus);
     this.view.dom.removeEventListener("blur", this.onFocus);

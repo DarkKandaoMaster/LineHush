@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent, type Ref } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
@@ -9,13 +9,11 @@ import {
   type SelectionCorners,
   type Settings,
   type Startup,
+  type Theme,
 } from "../core/settings";
 
-/**
- * Suggestions only; any installed font name can be typed. Chinese fonts go by
- * their Chinese names, which WebView2 resolves itself.
- */
-const FONTS = [
+const BUILT_IN_FONTS = ["Maple Mono Normal CN", "Maple Mono Normal CN（无 Hinting）"];
+const SYSTEM_FONTS = [
   "微软雅黑",
   "Microsoft YaHei UI",
   "等线",
@@ -36,6 +34,7 @@ const FONTS = [
   "LXGW WenKai",
   "Noto Sans CJK SC",
 ];
+const FONT_PRESETS = new Set([...BUILT_IN_FONTS, ...SYSTEM_FONTS]);
 /** One setting as radio buttons, one per line; `name` is also the label's id. */
 function Choices<T extends string>(props: {
   name: string;
@@ -43,12 +42,13 @@ function Choices<T extends string>(props: {
   choices: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  inline?: boolean;
 }) {
   return (
     <>
       <span id={props.name}>{props.label}</span>
       <div
-        className="settings-choices"
+        className={props.inline ? "settings-choices settings-choices-inline" : "settings-choices"}
         role="radiogroup"
         aria-labelledby={props.name}
       >
@@ -71,6 +71,11 @@ function Choices<T extends string>(props: {
 
 /** In pt; 10 is the default (same as Notepad). */
 const SIZES = [9, 10, 10.5, 11, 12, 14];
+const THEMES: { value: Theme; label: string }[] = [
+  { value: "light", label: "浅色" },
+  { value: "dark", label: "暗色" },
+  { value: "system", label: "跟随系统" },
+];
 /** “细”跟随 Windows 文本光标粗细（默认 1 屏幕像素），“中”为其 2 倍、“粗”为其 3 倍。 */
 const CARET_WIDTH: { value: CaretWidth; label: string }[] = [
   { value: "thin", label: "细" },
@@ -129,7 +134,16 @@ export function openSettings(dialog: HTMLDialogElement | null) {
 export default function SettingsDialog(props: Props) {
   const { settings, onChange } = props;
   const [family, setFamily] = useState(settings.fontFamily);
+  const [editingCustom, setEditingCustom] = useState(false);
+  const customInput = useRef<HTMLInputElement>(null);
+  const showCustom = editingCustom || !FONT_PRESETS.has(settings.fontFamily);
   const [size, setSize] = useState(String(settings.fontSizePt));
+  useLayoutEffect(() => {
+    if (editingCustom) {
+      customInput.current?.focus();
+      customInput.current?.select();
+    }
+  }, [editingCustom]);
   // Values changed elsewhere (loading, presets, 恢复默认) replace what is shown.
   useEffect(() => {
     setFamily((typed) =>
@@ -168,31 +182,58 @@ export default function SettingsDialog(props: Props) {
       className="settings-dialog"
       tabIndex={-1}
       aria-labelledby="settings-title"
-      onClose={props.onClose}
+      onClose={() => {
+        setEditingCustom(false);
+        props.onClose();
+      }}
     >
       <form method="dialog">
         <h2 id="settings-title">设置</h2>
         <div className="settings-grid">
-          <label htmlFor="settings-font">字体</label>
-          <input
+          <label htmlFor="settings-font">编辑器字体</label>
+          <select
             id="settings-font"
-            list="settings-fonts"
-            value={family}
-            spellCheck={false}
-            autoComplete="off"
+            name="font"
+            value={showCustom ? "" : settings.fontFamily}
             onChange={(event) => {
               const value = event.currentTarget.value;
-              setFamily(value);
-              if (value.trim()) onChange({ fontFamily: value });
+              if (value) {
+                setEditingCustom(false);
+                onChange({ fontFamily: value });
+              } else {
+                setFamily(settings.fontFamily);
+                setEditingCustom(true);
+              }
             }}
-            onBlur={showFamily}
-            onKeyDown={enter(showFamily)}
-          />
-          <datalist id="settings-fonts">
-            {FONTS.map((font) => (
-              <option key={font} value={font} />
-            ))}
-          </datalist>
+          >
+            <optgroup label="内置字体">
+              {BUILT_IN_FONTS.map((font) => <option key={font}>{font}</option>)}
+            </optgroup>
+            <optgroup label="系统字体（需安装）">
+              {SYSTEM_FONTS.map((font) => <option key={font}>{font}</option>)}
+            </optgroup>
+            <option value="">自定义字体…</option>
+          </select>
+          {showCustom && (
+            <>
+              <label htmlFor="settings-custom-font">字体名称</label>
+              <input
+                ref={customInput}
+                id="settings-custom-font"
+                value={family}
+                placeholder="输入已安装的字体名称"
+                spellCheck={false}
+                autoComplete="off"
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  setFamily(value);
+                  if (value.trim()) onChange({ fontFamily: value });
+                }}
+                onBlur={showFamily}
+                onKeyDown={enter(showFamily)}
+              />
+            </>
+          )}
           <label htmlFor="settings-size">字号（pt）</label>
           <div className="settings-size">
             <input
@@ -218,6 +259,14 @@ export default function SettingsDialog(props: Props) {
               </button>
             ))}
           </div>
+          <Choices
+            name="settings-theme"
+            label="主题"
+            choices={THEMES}
+            value={settings.theme}
+            onChange={(theme) => onChange({ theme })}
+            inline
+          />
           <Choices
             name="settings-caret-width"
             label="光标粗细"
@@ -275,7 +324,10 @@ export default function SettingsDialog(props: Props) {
           />
         </div>
         <div className="dialog-actions">
-          <button type="button" onClick={props.onReset}>
+          <button type="button" onClick={() => {
+            setEditingCustom(false);
+            props.onReset();
+          }}>
             恢复默认
           </button>
           <button value="close" className="primary">

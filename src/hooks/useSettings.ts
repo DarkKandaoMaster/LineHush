@@ -11,7 +11,7 @@ import {
 } from "../core/settings";
 
 /**
- * Settings load once at start and apply as CSS variables on <html>. Changes
+ * Settings load once at start and apply to the window and editor. Changes
  * apply at once and are written about 300 ms later; a failed write shows
  * "保存设置失败：…" through `report` (the current tab's error banner). Rust tells
  * every window when settings were written (`settings-changed`): they apply
@@ -84,6 +84,21 @@ export function useSettings(report: (error: string) => void) {
       remove?.();
     };
   }, [show]);
+
+  useLayoutEffect(() => {
+    const { theme } = settings;
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    const scheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    const applyTheme = () => {
+      const resolved = theme === "system" ? (system.matches ? "dark" : "light") : theme;
+      document.documentElement.dataset.theme = resolved;
+      if (scheme) scheme.content = resolved;
+    };
+    applyTheme();
+    if (theme !== "system") return;
+    system.addEventListener("change", applyTheme);
+    return () => system.removeEventListener("change", applyTheme);
+  }, [settings.theme]);
 
   useLayoutEffect(() => {
     applySettings(document.documentElement.style, settings);
