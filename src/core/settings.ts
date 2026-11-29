@@ -134,7 +134,9 @@ export function normalizeSettings(value: unknown): Settings {
     typeof input.fontFamily === "string" ? input.fontFamily.trim() : "";
   const size = Number(input.fontSizePt);
   return {
-    fontFamily: family || DEFAULT_SETTINGS.fontFamily,
+    fontFamily: family === "Maple Mono Normal CN（无 Hinting）"
+      ? "Maple Mono Normal CN"
+      : family || DEFAULT_SETTINGS.fontFamily,
     fontSizePt: Number.isFinite(size)
       ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size * 10) / 10))
       : DEFAULT_SETTINGS.fontSizePt,
@@ -176,6 +178,15 @@ export function cssFontFamily(fontFamily: string) {
   if (/[,"']/.test(fontFamily)) return fontFamily;
   const font =
     FONT_ALIASES[fontFamily.replace(/\s+/g, " ").toLowerCase()] ?? fontFamily;
+  return withFontFallbacks(font);
+}
+
+/** Installed family names with CSS punctuation are saved as quoted font lists. */
+export function installedFontValue(name: string) {
+  return /[,"'\\]/.test(name) ? withFontFallbacks(name) : name;
+}
+
+function withFontFallbacks(font: string) {
   const fonts = [
     font,
     ...FALLBACK_FONTS.filter(
@@ -183,7 +194,7 @@ export function cssFontFamily(fontFamily: string) {
     ),
   ];
   return fonts
-    .map((name) => (name === "sans-serif" ? name : `"${name}"`))
+    .map((name) => (name === "sans-serif" ? name : `"${name.replace(/["\\]/g, "\\$&")}"`))
     .join(", ");
 }
 

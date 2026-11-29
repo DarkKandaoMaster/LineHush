@@ -35,7 +35,7 @@ const MARGIN: f64 = 0.59;
 pub struct PrintJob(Mutex<Option<(String, String)>>);
 
 /// `linehush-print` 协议：`/doc.html` 为待打印页面，`/image/<id>` 为正在导出的
-/// 标签页中的原图，`/poster/<id>` 为其中视频的封面，`/fonts/…` 提供内置字体。
+/// 标签页中的原图，`/poster/<id>` 为其中视频的封面。
 pub fn protocol(
     ctx: UriSchemeContext<'_, Wry>,
     request: Request<Vec<u8>>,
@@ -47,9 +47,6 @@ pub fn protocol(
     tauri::async_runtime::spawn_blocking(move || responder.respond(serve(&app, &path)));
 }
 fn serve(app: &AppHandle, path: &str) -> Response<Vec<u8>> {
-    if path.starts_with("/fonts/") {
-        return serve_font_asset(app, path);
-    }
     let Some((tab, html)) = lock(&app.state::<PrintJob>().0).clone() else {
         return status(StatusCode::NOT_FOUND);
     };
@@ -84,33 +81,6 @@ fn serve(app: &AppHandle, path: &str) -> Response<Vec<u8>> {
         .header(header::CONTENT_TYPE, mime)
         .body(bytes)
         .unwrap_or_else(|_| status(StatusCode::INTERNAL_SERVER_ERROR))
-}
-fn serve_font_asset(app: &AppHandle, path: &str) -> Response<Vec<u8>> {
-    let mime = match path {
-        "/fonts/maple-mono.css" => "text/css; charset=utf-8",
-        "/fonts/MapleMonoNormal-CN-Regular.woff2"
-        | "/fonts/MapleMonoNormal-CN-Regular-unhinted.woff2" => "font/woff2",
-        _ => return status(StatusCode::NOT_FOUND),
-    };
-    // The development webview loads from Vite, so Tauri has no embedded assets.
-    #[cfg(dev)]
-    let bytes = {
-        let _ = app;
-        let public = Path::new(env!("CARGO_MANIFEST_DIR")).join("../public");
-        fs::read(public.join(&path[1..])).ok()
-    };
-    #[cfg(not(dev))]
-    let bytes = app
-        .asset_resolver()
-        .get(path.to_owned())
-        .map(|asset| asset.bytes);
-    match bytes {
-        Some(bytes) => Response::builder()
-            .header(header::CONTENT_TYPE, mime)
-            .body(bytes)
-            .unwrap_or_else(|_| status(StatusCode::INTERNAL_SERVER_ERROR)),
-        None => status(StatusCode::NOT_FOUND),
-    }
 }
 fn status(code: StatusCode) -> Response<Vec<u8>> {
     let mut response = Response::new(Vec::new());

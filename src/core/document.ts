@@ -303,7 +303,6 @@ export function toPrintHtml(doc: Diary, options: PrintOptions): string {
   const font = options.fontFamily.replace(/</g, "\\3c ");
   return (
     `<!doctype html>\n<html lang="zh-CN"><meta charset="utf-8"><title>${escapeHtml(options.title)}</title>\n` +
-    '<link rel="stylesheet" href="/fonts/maple-mono.css">\n' +
     `<style>@page{size:A4;margin:15mm}html,body{background:#fff}body{color:#202020;margin:0;font-family:${font};font-size:${options.fontSizePt}pt;line-height:normal}` +
     ".line{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1lh}.images{display:flex;flex-wrap:wrap;gap:8px;break-inside:avoid}.images+.images{margin-top:16px}" +
     "img{max-width:100%;max-height:160mm;width:auto;height:auto;object-fit:contain;break-inside:avoid}" +

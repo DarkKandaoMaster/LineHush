@@ -175,6 +175,7 @@ test("设置：非模态，页面其余部分 inert、标题栏可用且盖同�
     ),
   ).toBe(true);
   // 按一次 Tab 进第一项“字体”。
+  await expect(dialog.getByLabel("编辑器字体")).toBeEnabled();
   await page.keyboard.press("Tab");
   await expect(dialog.getByLabel("字体")).toBeFocused();
   // 编辑器拿不到焦点，Tab 也进不去。
@@ -236,12 +237,13 @@ test("设置：非模态，页面其余部分 inert、标题栏可用且盖同�
   expect(errors).toEqual([]);
 });
 
-test("编辑器字体：下拉菜单显示两款内置字体，Esc 先关菜单，正文可以加载字体", async ({ page }) => {
-  await load(page);
+test("编辑器字体：列出本机字体，Esc 先关菜单，选择后更新正文并保存", async ({ page }) => {
+  await loadApp(page, { installedFonts: ["微软雅黑", "Test Local Family", "Arial", "Arial"] });
   await page.locator(".settings-button").click();
   const dialog = page.getByRole("dialog", { name: "设置" });
   const font = dialog.getByRole("combobox", { name: "编辑器字体" });
   await expect(font).toHaveValue("微软雅黑");
+  await expect(font.locator("option")).toHaveText(["微软雅黑", "Arial", "Test Local Family"]);
   if (await page.evaluate(() => CSS.supports("appearance", "base-select"))) {
     await font.press("Space");
     await expect(font).toHaveCSS("appearance", "base-select");
@@ -249,27 +251,23 @@ test("编辑器字体：下拉菜单显示两款内置字体，Esc 先关菜单�
     await page.keyboard.press("Escape");
     await expect(dialog).toBeVisible();
   }
-  for (const name of ["Maple Mono Normal CN", "Maple Mono Normal CN（无 Hinting）"]) {
-    await font.selectOption(name);
-    const family = () => page.locator(".tiptap").evaluate((el) =>
-      getComputedStyle(el).fontFamily.split(",")[0].replaceAll('"', ""),
-    );
-    await expect.poll(family).toBe(name);
-    const loaded = await page.evaluate(async (name) => {
-      const faces = await document.fonts.load(`13px "${name}"`, "LineHush 正文");
-      return faces.some((face) => face.status === "loaded");
-    }, name);
-    expect(loaded).toBe(true);
-  }
-  await font.selectOption("");
-  const customFont = dialog.getByRole("textbox", { name: "字体名称" });
-  await expect(customFont).toBeFocused();
-  await customFont.fill("Courier");
-  await customFont.press("Enter");
-  await expect(page.locator(".tiptap")).toHaveCSS("font-family", /^Courier[",]/);
+  await font.selectOption("Test Local Family");
+  await expect(page.locator(".tiptap")).toHaveCSS("font-family", /^"Test Local Family",/);
+  await expect.poll(() => calls(page, "write_settings")).toContainEqual(
+    expect.objectContaining({ settings: expect.objectContaining({ fontFamily: "Test Local Family" }) }),
+  );
   await dialog.getByRole("button", { name: "恢复默认" }).click();
   await expect(font).toHaveValue("微软雅黑");
-  await expect(customFont).toBeHidden();
+});
+
+test("本机字体列表无法读取时保留当前字体并提示重试", async ({ page }) => {
+  await loadApp(page, { installedFonts: [], settings: { fontFamily: "Consolas" } });
+  await page.locator(".settings-button").click();
+  const dialog = page.getByRole("dialog", { name: "设置" });
+  await expect(dialog.getByRole("status")).toContainText("无法读取本机字体列表");
+  const font = dialog.getByRole("combobox", { name: "编辑器字体" });
+  await expect(font).toBeDisabled();
+  await expect(font).toHaveValue("Consolas");
 });
 
 test("主题：默认与暗色各自成行，跟随系统响应外观变化并写入设置", async ({ page }) => {

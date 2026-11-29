@@ -4,6 +4,7 @@ import {
   DEFAULT_SETTINGS,
   applySettings,
   cssFontFamily,
+  installedFontValue,
   normalizeSettings,
 } from "../../src/core/settings.ts";
 import {
@@ -270,6 +271,10 @@ test("设置写成 CSS 变量：单个字体名加引号与回退字体，字体
     '"Consolas", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif',
   );
   assert.equal(cssFontFamily('Consolas, "SimSun"'), 'Consolas, "SimSun"');
+  assert.equal(normalizeSettings({ fontFamily: "Maple Mono Normal CN（无 Hinting）" }).fontFamily, "Maple Mono Normal CN");
+  const unusualName = 'Example "Serif", SC';
+  assert.equal(cssFontFamily(installedFontValue(unusualName)),
+    '"Example \\"Serif\\", SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif');
   const style = {};
   applySettings({ setProperty: (name, value) => (style[name] = value) }, {
     fontFamily: "SimSun",

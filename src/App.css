@@ -1587,6 +1587,11 @@ input:focus-visible {
   width: 100%;
   cursor: pointer;
 }
+.settings-font-status {
+  grid-column: 2;
+  margin: -4px 0 0;
+  color: var(--text-muted);
+}
 @supports (appearance: base-select) {
   .settings-dialog select,
   .settings-dialog select::picker(select) {
