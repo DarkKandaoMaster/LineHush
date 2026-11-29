@@ -102,13 +102,13 @@ async function clickMask(page: Page) {
 }
 
 /**
- * 整页截图（存到 `file`），取标题栏拖动区中间一列 y = 0…49 的灰度，避开对话框阴影。
+ * 整页截图（存到 `file`），从标题栏拖动区靠右的一列取 y = 0…49 的灰度，避开对话框阴影。
  * 标题栏与内容区之间不能有没盖到或盖了两层的行。
  */
 async function column(page: Page, file: string) {
   const shot = await page.screenshot({ path: file });
   const box = (await page.locator(".titlebar-drag").boundingBox())!;
-  const x = Math.round(box.x + box.width / 2);
+  const x = Math.round(box.x + box.width - 12);
   return page.evaluate(
     async ({ data, x }) => {
       const image = new Image();
@@ -272,7 +272,7 @@ test("编辑器字体：下拉菜单显示两款内置字体，Esc 先关菜单�
   await expect(customFont).toBeHidden();
 });
 
-test("主题：浅色独立于系统，暗色模式立即应用，跟随系统响应外观变化并写入设置", async ({ page }) => {
+test("主题：默认与暗色各自成行，跟随系统响应外观变化并写入设置", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await load(page);
   const root = page.locator("html");
@@ -280,9 +280,30 @@ test("主题：浅色独立于系统，暗色模式立即应用，跟随系统�
   await page.locator(".settings-button").click();
   const dialog = page.getByRole("dialog", { name: "设置" });
   const font = dialog.getByRole("combobox");
+  const group = dialog.getByRole("radiogroup", { name: "主题" });
+  await expect(group.getByRole("radio", { name: "默认", exact: true })).toBeChecked();
+  const rows = await group.getByRole("radio").evaluateAll((radios) =>
+    radios.map((radio) => radio.getBoundingClientRect().top),
+  );
+  expect(rows.slice(0, 4)).toEqual(Array(4).fill(rows[0]));
+  expect(rows.slice(4, 7)).toEqual(Array(3).fill(rows[4]));
+  expect(rows[4]).toBeGreaterThan(rows[0]);
+  expect(rows[7]).toBeGreaterThan(rows[4]);
   await dialog.getByRole("radio", { name: "暗色" }).check();
   await expect(font).toHaveCSS("color-scheme", "dark");
   await expect(page.locator(".tiptap")).toHaveCSS("color", "rgb(241, 241, 241)");
+  for (const [label, id, scheme, background] of [
+    ["樱花粉", "sakura", "light", "rgb(252, 244, 246)"],
+    ["奶油黄", "cream", "light", "rgb(251, 246, 232)"],
+    ["薄荷绿", "mint", "light", "rgb(239, 247, 242)"],
+    ["石墨青蓝", "graphite", "dark", "rgb(32, 42, 51)"],
+    ["赛博黄", "cyber-yellow", "dark", "rgb(37, 36, 31)"],
+  ]) {
+    await dialog.getByRole("radio", { name: label }).check();
+    await expect(root).toHaveAttribute("data-theme", id);
+    await expect(root).toHaveCSS("background-color", background);
+    await expect(font).toHaveCSS("color-scheme", scheme);
+  }
   await dialog.getByRole("radio", { name: "跟随系统" }).check();
   await expect(root).toHaveCSS("color-scheme", "dark");
   await page.emulateMedia({ colorScheme: "light" });

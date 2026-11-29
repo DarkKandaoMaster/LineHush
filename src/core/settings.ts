@@ -64,8 +64,23 @@ export type OpenFile = "tab" | "window";
 const OPEN_FILE_VALUES: readonly OpenFile[] = ["tab", "window"];
 export type Startup = "newWindow" | "lastSession";
 const STARTUP_VALUES: readonly Startup[] = ["newWindow", "lastSession"];
-export type Theme = "light" | "dark" | "system";
-const THEME_VALUES: readonly Theme[] = ["light", "dark", "system"];
+export const THEMES = [
+  { value: "light", label: "默认", scheme: "light" },
+  { value: "sakura", label: "樱花粉", scheme: "light" },
+  { value: "cream", label: "奶油黄", scheme: "light" },
+  { value: "mint", label: "薄荷绿", scheme: "light" },
+  { value: "dark", label: "暗色", scheme: "dark" },
+  { value: "graphite", label: "石墨青蓝", scheme: "dark" },
+  { value: "cyber-yellow", label: "赛博黄", scheme: "dark" },
+  { value: "system", label: "跟随系统", scheme: "system" },
+] as const;
+export type Theme = (typeof THEMES)[number]["value"];
+
+export function resolveTheme(theme: Theme, prefersDark: boolean) {
+  const value = theme === "system" ? (prefersDark ? "dark" : "light") : theme;
+  const scheme = THEMES.find((item) => item.value === value)?.scheme;
+  return { value, scheme: scheme === "dark" ? "dark" : "light" } as const;
+}
 
 /**
  * Rust stores settings.json as it is and only reads `openFile`, `startup` and
@@ -123,7 +138,7 @@ export function normalizeSettings(value: unknown): Settings {
     fontSizePt: Number.isFinite(size)
       ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size * 10) / 10))
       : DEFAULT_SETTINGS.fontSizePt,
-    theme: THEME_VALUES.find((value) => value === input.theme) ?? DEFAULT_SETTINGS.theme,
+    theme: THEMES.find(({ value }) => value === input.theme)?.value ?? DEFAULT_SETTINGS.theme,
     openFile: OPEN_FILE_VALUES.find((value) => value === input.openFile) ??
       DEFAULT_SETTINGS.openFile,
     startup: STARTUP_VALUES.find((value) => value === input.startup) ??

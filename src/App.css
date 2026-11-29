@@ -67,7 +67,7 @@
   --modal-shade: #0003;
 }
 
-:root[data-theme="dark"] {
+:root[data-color-scheme="dark"] {
   color-scheme: dark;
   --text: #ededed;
   --text-strong: #f3f3f3;
@@ -126,6 +126,97 @@
   --info-text: #c4deef;
   --dialog-shadow: #0008;
   --modal-shade: #0007;
+}
+
+:root[data-theme="sakura"] {
+  --palette-paper: #fcf4f6;
+  --palette-panel: #f5e8ed;
+  --palette-control: #fff9fb;
+  --palette-border: #e2ccd5;
+  --palette-stroke: #977884;
+  --palette-ink: #37282f;
+  --palette-accent: #87465f;
+  --palette-on-accent: #fff9fb;
+  --palette-selection: #efd7e0;
+}
+:root[data-theme="cream"] {
+  --palette-paper: #fbf6e8;
+  --palette-panel: #f2ead2;
+  --palette-control: #fffaf0;
+  --palette-border: #e2d6b6;
+  --palette-stroke: #918161;
+  --palette-ink: #332e24;
+  --palette-accent: #735622;
+  --palette-on-accent: #fffaf0;
+  --palette-selection: #eee0b9;
+}
+:root[data-theme="mint"] {
+  --palette-paper: #eff7f2;
+  --palette-panel: #e4f0e9;
+  --palette-control: #f7fcf9;
+  --palette-border: #ccdfd3;
+  --palette-stroke: #678979;
+  --palette-ink: #24332c;
+  --palette-accent: #32634f;
+  --palette-on-accent: #f7fcf9;
+  --palette-selection: #d2e8db;
+}
+:root[data-theme="graphite"] {
+  --palette-paper: #202a33;
+  --palette-panel: #293641;
+  --palette-control: #303e4a;
+  --palette-border: #40515f;
+  --palette-stroke: #7d909e;
+  --palette-ink: #e0e8ec;
+  --palette-accent: #a4c5ce;
+  --palette-on-accent: #172830;
+  --palette-selection: #405965;
+}
+:root[data-theme="cyber-yellow"] {
+  --palette-paper: #25241f;
+  --palette-panel: #2f2d25;
+  --palette-control: #37352c;
+  --palette-border: #4d493b;
+  --palette-stroke: #89816c;
+  --palette-ink: #eae6da;
+  --palette-accent: #d4bc77;
+  --palette-on-accent: #2c2618;
+  --palette-selection: #544a31;
+}
+:root[data-theme]:not([data-theme="light"], [data-theme="dark"]) {
+  --surface: var(--palette-paper);
+  --surface-chrome: var(--palette-panel);
+  --surface-titlebar: var(--palette-panel);
+  --surface-find: var(--palette-panel);
+  --surface-control: var(--palette-control);
+  --surface-tile: var(--palette-panel);
+  --editor-text: var(--palette-ink);
+  --caret: var(--palette-ink);
+  --hover: var(--palette-selection);
+  --pressed: var(--palette-selection);
+  --tab-line: var(--palette-border);
+  --divider: var(--palette-border);
+  --toolbar-divider: var(--palette-border);
+  --border: var(--palette-border);
+  --border-subtle: var(--palette-border);
+  --border-dialog: var(--palette-border);
+  --border-control: var(--palette-border);
+  --border-control-bottom: var(--palette-stroke);
+  --scrollbar-thumb: var(--palette-stroke);
+  --focus: var(--palette-accent);
+  --accent-fill: var(--palette-accent);
+  --accent-hover: var(--palette-accent);
+  --accent-text: var(--palette-on-accent);
+  --choice-fill: var(--palette-selection);
+  --choice-text: var(--palette-accent);
+  --menu-divider: var(--palette-border);
+  --selection-active: var(--palette-selection);
+  --selection-inactive: var(--palette-panel);
+
+  @supports (color: color-mix(in srgb, black, white)) {
+    --hover: color-mix(in srgb, var(--palette-selection) 65%, var(--palette-panel));
+    --accent-hover: color-mix(in srgb, var(--palette-accent) 90%, var(--palette-on-accent));
+  }
 }
 
 * {
@@ -1560,10 +1651,16 @@ input:focus-visible {
   flex-direction: column;
   gap: 6px;
 }
-.settings-choices-inline {
-  flex-direction: row;
-  flex-wrap: wrap;
-  column-gap: 12px;
+#settings-theme + .settings-choices {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 6px 12px;
+}
+#settings-theme + .settings-choices label {
+  white-space: nowrap;
+}
+#settings-theme + .settings-choices label:has(input[value="system"]) {
+  grid-column: 1;
 }
 .settings-choices label {
   display: flex;

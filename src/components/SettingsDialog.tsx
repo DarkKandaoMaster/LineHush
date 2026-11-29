@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
+  THEMES,
   type CaretWidth,
   type DefaultFileName,
   type MarginSelection,
@@ -9,7 +10,6 @@ import {
   type SelectionCorners,
   type Settings,
   type Startup,
-  type Theme,
 } from "../core/settings";
 
 const BUILT_IN_FONTS = ["Maple Mono Normal CN", "Maple Mono Normal CN（无 Hinting）"];
@@ -39,16 +39,15 @@ const FONT_PRESETS = new Set([...BUILT_IN_FONTS, ...SYSTEM_FONTS]);
 function Choices<T extends string>(props: {
   name: string;
   label: string;
-  choices: { value: T; label: string }[];
+  choices: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
-  inline?: boolean;
 }) {
   return (
     <>
       <span id={props.name}>{props.label}</span>
       <div
-        className={props.inline ? "settings-choices settings-choices-inline" : "settings-choices"}
+        className="settings-choices"
         role="radiogroup"
         aria-labelledby={props.name}
       >
@@ -71,11 +70,6 @@ function Choices<T extends string>(props: {
 
 /** In pt; 10 is the default (same as Notepad). */
 const SIZES = [9, 10, 10.5, 11, 12, 14];
-const THEMES: { value: Theme; label: string }[] = [
-  { value: "light", label: "浅色" },
-  { value: "dark", label: "暗色" },
-  { value: "system", label: "跟随系统" },
-];
 /** “细”跟随 Windows 文本光标粗细（默认 1 屏幕像素），“中”为其 2 倍、“粗”为其 3 倍。 */
 const CARET_WIDTH: { value: CaretWidth; label: string }[] = [
   { value: "thin", label: "细" },
@@ -265,7 +259,6 @@ export default function SettingsDialog(props: Props) {
             choices={THEMES}
             value={settings.theme}
             onChange={(theme) => onChange({ theme })}
-            inline
           />
           <Choices
             name="settings-caret-width"

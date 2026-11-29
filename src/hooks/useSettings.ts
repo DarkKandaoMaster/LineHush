@@ -7,6 +7,7 @@ import {
   DEFAULT_SETTINGS,
   applySettings,
   normalizeSettings,
+  resolveTheme,
   type Settings,
 } from "../core/settings";
 
@@ -90,9 +91,10 @@ export function useSettings(report: (error: string) => void) {
     const system = window.matchMedia("(prefers-color-scheme: dark)");
     const scheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
     const applyTheme = () => {
-      const resolved = theme === "system" ? (system.matches ? "dark" : "light") : theme;
-      document.documentElement.dataset.theme = resolved;
-      if (scheme) scheme.content = resolved;
+      const resolved = resolveTheme(theme, system.matches);
+      document.documentElement.dataset.theme = resolved.value;
+      document.documentElement.dataset.colorScheme = resolved.scheme;
+      if (scheme) scheme.content = resolved.scheme;
     };
     applyTheme();
     if (theme !== "system") return;
