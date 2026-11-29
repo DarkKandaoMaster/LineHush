@@ -5,6 +5,7 @@ mod clipboard;
 mod context_menu;
 mod db;
 mod errors;
+mod fonts;
 mod fsx;
 mod images;
 mod media;
@@ -1634,6 +1635,7 @@ pub fn run() {
             context_menu::context_menu_native,
             explorer::reveal_in_explorer,
             caret::caret_metrics,
+            fonts::installed_fonts,
             settings::read_settings,
             settings::write_settings,
             update::take_update,

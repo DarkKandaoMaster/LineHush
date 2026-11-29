@@ -1,7 +1,10 @@
 import { useEffect, useState, type KeyboardEvent, type Ref } from "react";
+import { installedFonts } from "../core/native";
 import {
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
+  THEMES,
+  installedFontValue,
   type CaretWidth,
   type DefaultFileName,
   type MarginSelection,
@@ -11,36 +14,12 @@ import {
   type Startup,
 } from "../core/settings";
 
-/**
- * Suggestions only; any installed font name can be typed. Chinese fonts go by
- * their Chinese names, which WebView2 resolves itself.
- */
-const FONTS = [
-  "微软雅黑",
-  "Microsoft YaHei UI",
-  "等线",
-  "宋体",
-  "新宋体",
-  "黑体",
-  "楷体",
-  "仿宋",
-  "Segoe UI",
-  "Consolas",
-  "Cascadia Mono",
-  "Cascadia Code",
-  "Yu Gothic UI",
-  "Arial",
-  "Times New Roman",
-  "Courier New",
-  "Sarasa Mono SC",
-  "LXGW WenKai",
-  "Noto Sans CJK SC",
-];
+const fontOrder = new Intl.Collator("zh-CN", { numeric: true });
 /** One setting as radio buttons, one per line; `name` is also the label's id. */
 function Choices<T extends string>(props: {
   name: string;
   label: string;
-  choices: { value: T; label: string }[];
+  choices: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
 }) {
@@ -104,6 +83,7 @@ const STARTUP: { value: Startup; label: string }[] = [
 
 interface Props {
   dialogRef: Ref<HTMLDialogElement>;
+  open: boolean;
   settings: Settings;
   onChange: (partial: Partial<Settings>) => void;
   onReset: () => void;
@@ -128,14 +108,28 @@ export function openSettings(dialog: HTMLDialogElement | null) {
  */
 export default function SettingsDialog(props: Props) {
   const { settings, onChange } = props;
-  const [family, setFamily] = useState(settings.fontFamily);
+  const [fonts, setFonts] = useState<string[]>([]);
+  const [fontListUnavailable, setFontListUnavailable] = useState(false);
+  const fontOptions = fonts.map((name) => ({
+    name,
+    value: installedFontValue(name),
+  }));
+  const currentFontListed = fontOptions.some(({ value }) => value === settings.fontFamily);
   const [size, setSize] = useState(String(settings.fontSizePt));
-  // Values changed elsewhere (loading, presets, 恢复默认) replace what is shown.
   useEffect(() => {
-    setFamily((typed) =>
-      typed.trim() === settings.fontFamily ? typed : settings.fontFamily,
+    if (!props.open) return;
+    let active = true;
+    setFontListUnavailable(false);
+    installedFonts().then(
+      (names) => {
+        if (!active) return;
+        if (names.length) setFonts([...new Set(names)].sort(fontOrder.compare));
+        else setFontListUnavailable(true);
+      },
+      () => { if (active) setFontListUnavailable(true); },
     );
-  }, [settings.fontFamily]);
+    return () => { active = false; };
+  }, [props.open]);
   useEffect(() => {
     setSize((typed) =>
       Number(typed) === settings.fontSizePt
@@ -154,13 +148,12 @@ export default function SettingsDialog(props: Props) {
     )
       onChange({ fontSizePt: number });
   };
-  const showFamily = () => setFamily(settings.fontFamily);
   const showSize = () => setSize(String(settings.fontSizePt));
   // Enter would submit the form and close the dialog.
-  const enter = (show: () => void) => (event: KeyboardEvent) => {
+  const onSizeKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    show();
+    showSize();
   };
   return (
     <dialog
@@ -173,26 +166,27 @@ export default function SettingsDialog(props: Props) {
       <form method="dialog">
         <h2 id="settings-title">设置</h2>
         <div className="settings-grid">
-          <label htmlFor="settings-font">字体</label>
-          <input
+          <label htmlFor="settings-font">编辑器字体</label>
+          <select
             id="settings-font"
-            list="settings-fonts"
-            value={family}
-            spellCheck={false}
-            autoComplete="off"
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              setFamily(value);
-              if (value.trim()) onChange({ fontFamily: value });
-            }}
-            onBlur={showFamily}
-            onKeyDown={enter(showFamily)}
-          />
-          <datalist id="settings-fonts">
-            {FONTS.map((font) => (
-              <option key={font} value={font} />
-            ))}
-          </datalist>
+            name="font"
+            value={settings.fontFamily}
+            disabled={fontOptions.length === 0}
+            aria-describedby={fontListUnavailable ? "settings-font-status" : undefined}
+            onChange={(event) => onChange({ fontFamily: event.currentTarget.value })}
+          >
+            {!currentFontListed && (
+              <option value={settings.fontFamily} disabled>
+                {settings.fontFamily}{fontOptions.length > 0 && "（未列出）"}
+              </option>
+            )}
+            {fontOptions.map(({ name, value }) => <option key={value} value={value}>{name}</option>)}
+          </select>
+          {fontListUnavailable && (
+            <p id="settings-font-status" className="settings-font-status" role="status">
+              无法读取本机字体列表。重新打开设置后可重试。
+            </p>
+          )}
           <label htmlFor="settings-size">字号（pt）</label>
           <div className="settings-size">
             <input
@@ -204,7 +198,7 @@ export default function SettingsDialog(props: Props) {
               value={size}
               onChange={(event) => typeSize(event.currentTarget.value)}
               onBlur={showSize}
-              onKeyDown={enter(showSize)}
+              onKeyDown={onSizeKeyDown}
             />
             {SIZES.map((preset) => (
               <button
@@ -218,6 +212,13 @@ export default function SettingsDialog(props: Props) {
               </button>
             ))}
           </div>
+          <Choices
+            name="settings-theme"
+            label="主题"
+            choices={THEMES}
+            value={settings.theme}
+            onChange={(theme) => onChange({ theme })}
+          />
           <Choices
             name="settings-caret-width"
             label="光标粗细"

@@ -1,11 +1,224 @@
 :root {
   font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
-  color: #242424;
-  background: #f9f9f9;
+  color: var(--text);
+  background: var(--surface);
   font-synthesis: none;
   font-size: 13px;
   color-scheme: light;
 }
+/* Shared colors for the editor and window controls. */
+:root {
+  --text: #242424;
+  --text-strong: #1a1a1a;
+  --text-toolbar: #181818;
+  --text-tile: #303030;
+  --text-tab: #444;
+  --text-small: #424242;
+  --text-subtle: #555;
+  --text-muted: #5e5e5e;
+  --text-secondary: #5f5f5f;
+  --text-inactive: #8f8f8f;
+  --text-inactive-tab: #9b9b9b;
+  --text-tab-close: #898989;
+  --text-disabled: #a0a0a0;
+  --editor-text: #000000;
+  --caret: #060606;
+  --surface: #f9f9f9;
+  --surface-chrome: #f8f8f8;
+  --surface-titlebar: #e8e8e8;
+  --surface-find: #f3f3f3;
+  --surface-control: #fff;
+  --surface-tile: #f0f0f0;
+  --hover: #eaeaea;
+  --pressed: #dedede;
+  --hover-subtle: rgba(0, 0, 0, 0.06);
+  --hover-tab: rgba(0, 0, 0, 0.045);
+  --hover-inactive-caption: rgba(0, 0, 0, 0.04);
+  --hover-tab-close: rgba(0, 0, 0, 0.07);
+  --pressed-subtle: rgba(0, 0, 0, 0.1);
+  --tab-line: #dadada;
+  --divider: #e9e9e9;
+  --toolbar-divider: #eaeaea;
+  --border: #ddd;
+  --border-subtle: #e0e0e0;
+  --border-dialog: #ccc;
+  --border-control: #d1d1d1;
+  --border-control-bottom: #8a8a8a;
+  --scrollbar-thumb: #8a8a8a;
+  --placeholder: #8a8a8a;
+  --focus: #0067c0;
+  --accent-fill: #0067c0;
+  --accent-hover: #1975c5;
+  --accent-text: #fff;
+  --choice-fill: #e5f0fa;
+  --choice-text: #0059a8;
+  --menu-divider: #e5e5e5;
+  --selection-active: #97c6eb;
+  --selection-inactive: #c8c8c8;
+  --find-match: #ea5c0055;
+  --find-match-current: #a8ac94;
+  --error-text: #c42b1c;
+  --warning-fill: #fff1e8;
+  --warning-text: #793414;
+  --warning-border: #e8c5ae;
+  --info-fill: #eef4f8;
+  --info-text: #345268;
+  --dialog-shadow: #0002;
+  --modal-shade: #0003;
+}
+
+:root[data-color-scheme="dark"] {
+  color-scheme: dark;
+  --text: #ededed;
+  --text-strong: #f3f3f3;
+  --text-toolbar: #f3f3f3;
+  --text-tile: #e6e6e6;
+  --text-tab: #cecece;
+  --text-small: #d5d5d5;
+  --text-subtle: #c1c1c1;
+  --text-muted: #bcbcbc;
+  --text-secondary: #bcbcbc;
+  --text-inactive: #a7a7a7;
+  --text-inactive-tab: #a7a7a7;
+  --text-tab-close: #b3b3b3;
+  --text-disabled: #858585;
+  --editor-text: #f1f1f1;
+  --caret: #f1f1f1;
+  --surface: #1d1d1d;
+  --surface-chrome: #252525;
+  --surface-titlebar: #2c2c2c;
+  --surface-find: #292929;
+  --surface-control: #272727;
+  --surface-tile: #303030;
+  --hover: #383838;
+  --pressed: #444;
+  --hover-subtle: #ffffff12;
+  --hover-tab: #ffffff0d;
+  --hover-inactive-caption: #ffffff0a;
+  --hover-tab-close: #ffffff1a;
+  --pressed-subtle: #ffffff22;
+  --tab-line: #464646;
+  --divider: #3d3d3d;
+  --toolbar-divider: #3d3d3d;
+  --border: #505050;
+  --border-subtle: #4b4b4b;
+  --border-dialog: #555;
+  --border-control: #747474;
+  --border-control-bottom: #969696;
+  --scrollbar-thumb: #969696;
+  --placeholder: #b0b0b0;
+  --focus: #83c5ff;
+  --accent-fill: #9ed1ff;
+  --accent-hover: #b9dfff;
+  --accent-text: #12283b;
+  --choice-fill: #233b50;
+  --choice-text: #c3e2ff;
+  --menu-divider: #505050;
+  --selection-active: #365d7e;
+  --selection-inactive: #4a4a4a;
+  --find-match: #ab5e277d;
+  --find-match-current: #676038;
+  --error-text: #ffaca0;
+  --warning-fill: #3f2a21;
+  --warning-text: #ffd2bb;
+  --warning-border: #77513b;
+  --info-fill: #263642;
+  --info-text: #c4deef;
+  --dialog-shadow: #0008;
+  --modal-shade: #0007;
+}
+
+:root[data-theme="sakura"] {
+  --palette-paper: #fcf4f6;
+  --palette-panel: #f5e8ed;
+  --palette-control: #fff9fb;
+  --palette-border: #e2ccd5;
+  --palette-stroke: #977884;
+  --palette-ink: #37282f;
+  --palette-accent: #87465f;
+  --palette-on-accent: #fff9fb;
+  --palette-selection: #efd7e0;
+}
+:root[data-theme="cream"] {
+  --palette-paper: #fbf6e8;
+  --palette-panel: #f2ead2;
+  --palette-control: #fffaf0;
+  --palette-border: #e2d6b6;
+  --palette-stroke: #918161;
+  --palette-ink: #332e24;
+  --palette-accent: #735622;
+  --palette-on-accent: #fffaf0;
+  --palette-selection: #eee0b9;
+}
+:root[data-theme="mint"] {
+  --palette-paper: #eff7f2;
+  --palette-panel: #e4f0e9;
+  --palette-control: #f7fcf9;
+  --palette-border: #ccdfd3;
+  --palette-stroke: #678979;
+  --palette-ink: #24332c;
+  --palette-accent: #32634f;
+  --palette-on-accent: #f7fcf9;
+  --palette-selection: #d2e8db;
+}
+:root[data-theme="graphite"] {
+  --palette-paper: #202a33;
+  --palette-panel: #293641;
+  --palette-control: #303e4a;
+  --palette-border: #40515f;
+  --palette-stroke: #7d909e;
+  --palette-ink: #e0e8ec;
+  --palette-accent: #a4c5ce;
+  --palette-on-accent: #172830;
+  --palette-selection: #405965;
+}
+:root[data-theme="cyber-yellow"] {
+  --palette-paper: #25241f;
+  --palette-panel: #2f2d25;
+  --palette-control: #37352c;
+  --palette-border: #4d493b;
+  --palette-stroke: #89816c;
+  --palette-ink: #eae6da;
+  --palette-accent: #d4bc77;
+  --palette-on-accent: #2c2618;
+  --palette-selection: #544a31;
+}
+:root[data-theme]:not([data-theme="light"], [data-theme="dark"]) {
+  --surface: var(--palette-paper);
+  --surface-chrome: var(--palette-panel);
+  --surface-titlebar: var(--palette-panel);
+  --surface-find: var(--palette-panel);
+  --surface-control: var(--palette-control);
+  --surface-tile: var(--palette-panel);
+  --editor-text: var(--palette-ink);
+  --caret: var(--palette-ink);
+  --hover: var(--palette-selection);
+  --pressed: var(--palette-selection);
+  --tab-line: var(--palette-border);
+  --divider: var(--palette-border);
+  --toolbar-divider: var(--palette-border);
+  --border: var(--palette-border);
+  --border-subtle: var(--palette-border);
+  --border-dialog: var(--palette-border);
+  --border-control: var(--palette-border);
+  --border-control-bottom: var(--palette-stroke);
+  --scrollbar-thumb: var(--palette-stroke);
+  --focus: var(--palette-accent);
+  --accent-fill: var(--palette-accent);
+  --accent-hover: var(--palette-accent);
+  --accent-text: var(--palette-on-accent);
+  --choice-fill: var(--palette-selection);
+  --choice-text: var(--palette-accent);
+  --menu-divider: var(--palette-border);
+  --selection-active: var(--palette-selection);
+  --selection-inactive: var(--palette-panel);
+
+  @supports (color: color-mix(in srgb, black, white)) {
+    --hover: color-mix(in srgb, var(--palette-selection) 65%, var(--palette-panel));
+    --accent-hover: color-mix(in srgb, var(--palette-accent) 90%, var(--palette-on-accent));
+  }
+}
+
 * {
   box-sizing: border-box;
   /*
@@ -31,10 +244,10 @@ button {
   cursor: pointer;
 }
 button:hover {
-  background: #eaeaea;
+  background: var(--hover);
 }
 button:active {
-  background: #dedede;
+  background: var(--pressed);
 }
 button:disabled {
   opacity: 0.45;
@@ -42,7 +255,7 @@ button:disabled {
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid #0067c0;
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 .app {
@@ -66,9 +279,9 @@ input:focus-visible {
   align-items: center;
   gap: 4px;
   padding: 0 12px;
-  border-bottom: calc(2px / var(--dpr, 1)) solid #eaeaea;
+  border-bottom: calc(2px / var(--dpr, 1)) solid var(--toolbar-divider);
   /* 记事本菜单行的颜色（2026-10-27 实测 #f8f8f8，比编辑区的 #f9f9f9 略深）。 */
-  background: #f8f8f8;
+  background: var(--surface-chrome);
   flex-wrap: wrap;
 }
 .toolbar button {
@@ -87,10 +300,8 @@ input:focus-visible {
   display: flex;
   flex-shrink: 0;
   height: 40px;
-  background: #e8e8e8;
+  background: var(--surface-titlebar);
   user-select: none;
-  /* 标签条的那条线（底线 + 当前标签页描边 + 外张圆弧），照记事本，比标题栏略深。 */
-  --tab-line: #dadada;
 }
 .titlebar-drag {
   flex: 1 0 40px;
@@ -109,7 +320,7 @@ input:focus-visible {
   padding: 0;
   border: 0;
   border-radius: 0;
-  color: #1a1a1a;
+  color: var(--text-strong);
   background: transparent;
   cursor: default;
 }
@@ -118,12 +329,12 @@ input:focus-visible {
 }
 .caption-buttons button:hover,
 .caption-buttons .caption-max.hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--hover-subtle);
 }
 .caption-buttons button:active,
 .caption-buttons .caption-max.pressed {
-  background: rgba(0, 0, 0, 0.04);
-  color: #5f5f5f;
+  background: var(--hover-inactive-caption);
+  color: var(--text-secondary);
 }
 .caption-buttons .caption-close:hover {
   background: #c42b1c;
@@ -134,11 +345,11 @@ input:focus-visible {
   color: #fff;
 }
 .titlebar.inactive .caption-buttons button:not(:hover):not(.hover) {
-  color: #9b9b9b;
+  color: var(--text-inactive-tab);
 }
 .titlebar.inactive .tab,
 .titlebar.inactive .tab.active {
-  color: #8f8f8f;
+  color: var(--text-inactive);
 }
 /*
  * 有对话框开着（标签栏 inert）：标题栏上叠一层与遮罩（.dialog-mask，从 40px 往下）同色的
@@ -149,7 +360,7 @@ input:focus-visible {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: #0003;
+  background: var(--modal-shade);
   pointer-events: none;
 }
 .titlebar.dimmed.dark::after {
@@ -187,12 +398,12 @@ input:focus-visible {
   height: 32px;
   padding: 0 4px 0 12px;
   border-radius: 6px 6px 0 0;
-  color: #444;
+  color: var(--text-tab);
   font-size: 12px;
   cursor: default;
 }
 .tab:hover {
-  background: rgba(0, 0, 0, 0.045);
+  background: var(--hover-tab);
 }
 /*
  * 当前标签页：左、上、右 1px 描边（与 .tabbar 底线同色连成一笔），底部开口与工具栏接成一体。
@@ -204,8 +415,8 @@ input:focus-visible {
   padding: 0 3px 1px 11px;
   border: 1px solid var(--tab-line);
   border-bottom: none;
-  background: #f9f9f9;
-  color: #1a1a1a;
+  background: var(--surface);
+  color: var(--text-strong);
 }
 /*
  * 当前标签底部两侧向外张开的 6px 圆弧：圆内透明、1px 圆环为线色、圆外填 #f9f9f9。
@@ -228,7 +439,7 @@ input:focus-visible {
     circle at 0 0,
     transparent 4.5px,
     var(--tab-line) 5.5px,
-    #f9f9f9 6.5px
+    var(--surface) 6.5px
   );
 }
 .tab.active::after {
@@ -237,7 +448,7 @@ input:focus-visible {
     circle at 100% 0,
     transparent 4.5px,
     var(--tab-line) 5.5px,
-    #f9f9f9 6.5px
+    var(--surface) 6.5px
   );
 }
 .tab-name {
@@ -256,7 +467,7 @@ input:focus-visible {
   height: 24px;
   padding: 0;
   border-radius: 3px;
-  color: #898989;
+  color: var(--text-tab-close);
   visibility: hidden;
 }
 .tab .tab-close-x {
@@ -274,7 +485,7 @@ input:focus-visible {
   visibility: visible;
 }
 .tab .tab-close:hover {
-  background: rgba(0, 0, 0, 0.07);
+  background: var(--hover-tab-close);
 }
 /* 照记事本：未保存的标签页在关闭按钮处显示圆点，悬停在标签页上时换回 ×。 */
 .tab-close-dot {
@@ -292,7 +503,7 @@ input:focus-visible {
 }
 /* 新建标签页按钮固定 #181818，窗口失焦也不变灰（用户定，2026-11-08）。 */
 .tabbar .tab-new {
-  color: #181818;
+  color: var(--text-toolbar);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -312,7 +523,7 @@ input:focus-visible {
   stroke-linecap: round;
 }
 .tabbar .tab-new:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--hover-subtle);
 }
 /* 每个标签页常驻一个编辑器，非当前的隐藏。 */
 .tab-pane {
@@ -347,9 +558,9 @@ input:focus-visible {
   flex-shrink: 0;
   height: 32px;
   padding: 0 0 0 11px;
-  border-top: 1px solid #e9e9e9;
-  background: #f8f8f8;
-  color: #5e5e5e;
+  border-top: 1px solid var(--divider);
+  background: var(--surface-chrome);
+  color: var(--text-muted);
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
@@ -367,7 +578,7 @@ input:focus-visible {
   top: 50%;
   height: 16px;
   margin-top: -8px;
-  border-left: 1px solid #e9e9e9;
+  border-left: 1px solid var(--divider);
 }
 /*
  * 位置一项刚好放下“行 100，列 100”（Segoe UI 12px 量得文字 81.4px + 左右内边距 24px，
@@ -406,7 +617,7 @@ input:focus-visible {
   border: solid transparent;
   border-width: 0 5px;
   border-radius: 8px / 3px;
-  background: #8a8a8a padding-box;
+  background: var(--scrollbar-thumb) padding-box;
   min-height: 24px;
 }
 ::-webkit-scrollbar-thumb:horizontal {
@@ -454,9 +665,9 @@ input:focus-visible {
   width: 420px;
   max-width: calc(100% - 28px);
   padding: 4px 4px 4px 2px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  background: #f3f3f3;
+  background: var(--surface-find);
   box-shadow: 0 2px 8px #0000001f;
   cursor: default;
   font-size: 13px;
@@ -470,10 +681,10 @@ input:focus-visible {
   border-radius: 4px;
 }
 .find-widget button:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--hover-subtle);
 }
 .find-widget button:active {
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--pressed-subtle);
 }
 .find-widget button:disabled:hover {
   background: transparent;
@@ -484,7 +695,7 @@ input:focus-visible {
 /* 展开 / 收起替换：竖贯两行，› 收起、⌄ 展开。 */
 .find-widget .find-expand {
   width: 18px;
-  color: #555;
+  color: var(--text-subtle);
 }
 .find-widget.replacing .find-expand svg {
   transform: rotate(90deg);
@@ -505,15 +716,15 @@ input:focus-visible {
   min-width: 0;
   height: 24px;
   padding: 0 2px 0 0;
-  border: 1px solid #d1d1d1;
-  border-bottom-color: #8a8a8a;
+  border: 1px solid var(--border-control);
+  border-bottom-color: var(--border-control-bottom);
   border-radius: 4px;
-  background: #fff;
+  background: var(--surface-control);
 }
 /* 与设置对话框的输入框相同：聚焦时下边框变为 2px 主题蓝（用内阴影补 1px，不改变高度）。 */
 .find-field:focus-within {
-  border-bottom-color: #0067c0;
-  box-shadow: inset 0 -1px 0 #0067c0;
+  border-bottom-color: var(--focus);
+  box-shadow: inset 0 -1px 0 var(--focus);
 }
 .find-field input {
   flex: 1;
@@ -529,21 +740,21 @@ input:focus-visible {
   outline: none;
 }
 .find-field input::placeholder {
-  color: #8a8a8a;
+  color: var(--placeholder);
 }
 /* 区分大小写 / 全字匹配：打开时蓝边框、浅蓝底（同设置对话框里选中的字号按钮）。 */
 .find-widget .find-option {
   width: 22px;
   height: 18px;
   border-color: transparent;
-  color: #424242;
+  color: var(--text-small);
   font-size: 12px;
   line-height: 1;
 }
 .find-widget .find-option.on {
-  border-color: #0067c0;
-  background: #e5f0fa;
-  color: #0059a8;
+  border-color: var(--focus);
+  background: var(--choice-fill);
+  color: var(--choice-text);
 }
 .find-word {
   padding-bottom: 1px;
@@ -562,18 +773,18 @@ input:focus-visible {
  */
 .find-count {
   padding: 0 2px;
-  color: #555;
+  color: var(--text-subtle);
   font-size: 12px;
   text-align: center;
   white-space: nowrap;
 }
 .find-count.none {
-  color: #c42b1c;
+  color: var(--error-text);
 }
 .find-widget .find-icon {
   width: 24px;
   height: 24px;
-  color: #424242;
+  color: var(--text-small);
 }
 .find-widget .find-text {
   height: 24px;
@@ -602,8 +813,6 @@ input:focus-visible {
    * editor.selectionBackground / editor.inactiveSelectionBackground。VS Code 浅色的非活动色
    * #E5EBF1 在 #f9f9f9 上太淡，这里调深一些；要调就改这两个变量。
    */
-  --selection-active: #97c6eb;
-  --selection-inactive: #c8c8c8;
   --selection: var(--selection-inactive);
 }
 .editor-host > div:has(> .ProseMirror-focused) {
@@ -642,7 +851,7 @@ input:focus-visible {
   /* The editor draws the caret and the selection itself (src/editor/caret.ts). */
   caret-color: transparent;
   /* Like Notepad: the text is pure black. */
-  color: #000000;
+  color: var(--editor-text);
 }
 .tiptap p {
   margin: 0;
@@ -659,20 +868,20 @@ input:focus-visible {
  * 把它下面的选区色盖住，编辑器有没有焦点都一样。
  */
 .tiptap .find-match {
-  background: #ea5c0055;
+  background: var(--find-match);
 }
 .tiptap .find-match-current {
-  background: #a8ac94;
+  background: var(--find-match-current);
 }
 /*
  * While an input method composes, the editor's state lags behind the text, so
  * the browser draws the caret and the selection (caret.ts adds .composing).
  */
 .composing > .tiptap {
-  caret-color: #060606;
+  caret-color: var(--caret);
 }
 .composing > .tiptap ::selection {
-  background: #97c6eb;
+  background: var(--selection-active);
 }
 /*
  * The text selection: VS Code's rounded shape (src/editor/selection-shape.ts),
@@ -700,7 +909,7 @@ input:focus-visible {
 .editor-caret {
   position: absolute;
   display: none;
-  background: #060606;
+  background: var(--caret);
   pointer-events: none;
   z-index: 1;
 }
@@ -755,9 +964,9 @@ input:focus-visible {
   align-items: center;
   gap: 12px;
   padding: 8px 16px;
-  background: #fff1e8;
-  color: #793414;
-  border-bottom: 1px solid #e8c5ae;
+  background: var(--warning-fill);
+  color: var(--warning-text);
+  border-bottom: 1px solid var(--warning-border);
 }
 .error-banner p {
   margin: 0;
@@ -772,15 +981,15 @@ input:focus-visible {
   align-items: center;
   justify-content: space-between;
   padding: 4px 16px;
-  background: #eef4f8;
-  color: #345268;
+  background: var(--info-fill);
+  color: var(--info-text);
 }
 /* 导入一批含大文件（分块）或文件夹的条目时的进度（useImageImport batchProgress）：一行文字，下沿一条 3px 的进度条
    （没有百分比的条目只留位置不画条）。 */
 .import-banner {
   padding: 4px 16px 0;
-  background: #eef4f8;
-  color: #345268;
+  background: var(--info-fill);
+  color: var(--info-text);
 }
 .import-banner > span {
   display: block;
@@ -792,7 +1001,7 @@ input:focus-visible {
 }
 .import-progress > div {
   height: 100%;
-  background: #97c6eb;
+  background: var(--selection-active);
 }
 .loading {
   flex: 1;
@@ -837,7 +1046,7 @@ input:focus-visible {
   top: 0;
   bottom: 0;
   pointer-events: none;
-  border-left: 2px solid #0067c0;
+  border-left: 2px solid var(--focus);
 }
 .image-item.drop-before::before {
   left: -5px;
@@ -857,15 +1066,15 @@ input:focus-visible {
   left: 0;
   right: 0;
   top: -1px;
-  border-top: 2px solid #0067c0;
+  border-top: 2px solid var(--focus);
 }
 .image-tile {
   position: relative;
   display: block;
   box-sizing: border-box;
   padding: 0;
-  border: 1px solid #ddd;
-  background: #f0f0f0;
+  border: 1px solid var(--border);
+  background: var(--surface-tile);
   overflow: hidden;
   max-width: 100%;
 }
@@ -885,7 +1094,7 @@ input:focus-visible {
     13px/1.5 "Microsoft YaHei",
     sans-serif;
   padding: 8px;
-  color: #793414;
+  color: var(--warning-text);
 }
 /*
  * A video: its cover frame with a play badge in the middle (a click on it
@@ -942,14 +1151,14 @@ input:focus-visible {
   height: 32px;
   max-width: min(280px, 100%);
   padding: 0 10px 0 3px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background: #f0f0f0;
+  background: var(--surface-tile);
   font:
     13px/1 "Segoe UI",
     "Microsoft YaHei",
     sans-serif;
-  color: #303030;
+  color: var(--text-tile);
   white-space: nowrap;
 }
 /* The selection overlay (see .image-selected above) follows the chip's round ends. */
@@ -966,15 +1175,15 @@ input:focus-visible {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #0067c0;
-  color: #fff;
+  background: var(--accent-fill);
+  color: var(--accent-text);
   cursor: pointer;
 }
 .audio-play:hover {
-  background: #1975c5;
+  background: var(--accent-hover);
 }
 .audio-error .audio-play {
-  background: #a0a0a0;
+  background: var(--text-disabled);
 }
 .audio-name {
   min-width: 0;
@@ -983,7 +1192,7 @@ input:focus-visible {
 }
 .audio-duration {
   flex: none;
-  color: #5e5e5e;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 /*
@@ -1000,14 +1209,14 @@ input:focus-visible {
   height: 32px;
   max-width: min(280px, 100%);
   padding: 0 10px 0 3px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #f0f0f0;
+  background: var(--surface-tile);
   font:
     13px/1 "Segoe UI",
     "Microsoft YaHei",
     sans-serif;
-  color: #303030;
+  color: var(--text-tile);
   white-space: nowrap;
 }
 .file-chip::after {
@@ -1032,12 +1241,12 @@ input:focus-visible {
   padding: 0;
   border: none;
   border-radius: 4px;
-  background: #0067c0;
-  color: #fff;
+  background: var(--accent-fill);
+  color: var(--accent-text);
   cursor: pointer;
 }
 .file-icon:hover {
-  background: #1975c5;
+  background: var(--accent-hover);
 }
 .file-name {
   min-width: 0;
@@ -1046,7 +1255,7 @@ input:focus-visible {
 }
 .file-size {
   flex: none;
-  color: #5e5e5e;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 /*
@@ -1071,13 +1280,13 @@ input:focus-visible {
 }
 .unsaved-dialog {
   z-index: 21;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-dialog);
   border-radius: 6px;
   padding: 20px 20px 16px;
   min-width: 320px;
-  background: #f9f9f9;
+  background: var(--surface);
   color: inherit;
-  box-shadow: 0 8px 24px #0002;
+  box-shadow: 0 8px 24px var(--dialog-shadow);
 }
 .unsaved-dialog:focus {
   outline: none;
@@ -1088,14 +1297,14 @@ input:focus-visible {
 }
 /* 发现新版本：样子同保存询问；更新说明过长时自己滚动，状态行失败时为红字。 */
 .update-dialog {
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-dialog);
   border-radius: 6px;
   padding: 20px 20px 16px;
   min-width: 320px;
   width: min(440px, 94vw);
-  background: #f9f9f9;
+  background: var(--surface);
   color: inherit;
-  box-shadow: 0 8px 24px #0002;
+  box-shadow: 0 8px 24px var(--dialog-shadow);
 }
 .update-dialog:focus {
   outline: none;
@@ -1109,17 +1318,17 @@ input:focus-visible {
   overflow: auto;
   margin: 0 0 16px;
   padding: 8px 10px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--border-subtle);
   border-radius: 4px;
-  background: #fff;
+  background: var(--surface-control);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .update-dialog .update-status {
-  color: #5f5f5f;
+  color: var(--text-secondary);
 }
 .update-dialog .update-status.failed {
-  color: #c42b1c;
+  color: var(--error-text);
   overflow-wrap: anywhere;
 }
 /* 变灰（全局 button:disabled）时不随悬停变色。 */
@@ -1133,18 +1342,18 @@ input:focus-visible {
   bottom: 0;
   left: 0;
   z-index: 10;
-  background: #0003;
+  background: var(--modal-shade);
 }
 .dialog-mask.dark {
   background: #0009;
 }
 .image-preview {
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-dialog);
   border-radius: 6px;
   padding: 0;
   max-width: 94vw;
   max-height: 94vh;
-  background: #f9f9f9;
+  background: var(--surface);
 }
 .image-preview:focus {
   outline: none;
@@ -1155,7 +1364,7 @@ input:focus-visible {
   justify-content: space-between;
   gap: 32px;
   padding: 8px 16px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
 }
 .image-preview-actions {
   display: flex;
@@ -1177,7 +1386,7 @@ input:focus-visible {
   width: min(360px, 94vw);
   box-sizing: border-box;
   padding: 20px 20px 16px;
-  box-shadow: 0 8px 24px #0002;
+  box-shadow: 0 8px 24px var(--dialog-shadow);
 }
 .file-preview-body {
   display: flex;
@@ -1197,7 +1406,7 @@ input:focus-visible {
   font-size: 14px;
 }
 .file-preview-size {
-  color: #5e5e5e;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 .export-menu {
@@ -1210,15 +1419,15 @@ input:focus-visible {
   list-style: none;
 }
 .export-menu summary:hover {
-  background: #eaeaea;
+  background: var(--hover);
 }
 .menu-items {
   position: absolute;
   top: 28px;
   left: 0;
   z-index: 5;
-  background: #fff;
-  border: 1px solid #ddd;
+  background: var(--surface-control);
+  border: 1px solid var(--border);
   border-radius: 5px;
   padding: 4px;
   min-width: 150px;
@@ -1238,8 +1447,8 @@ input:focus-visible {
   z-index: 30;
   min-width: 200px;
   padding: 4px;
-  background: #fff;
-  border: 1px solid #ddd;
+  background: var(--surface-control);
+  border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: 0 8px 16px #00000024;
   font-size: 14px;
@@ -1264,21 +1473,21 @@ input:focus-visible {
   background: transparent;
 }
 .context-menu button.active {
-  background: #eaeaea;
+  background: var(--hover);
 }
 .context-menu button:active:not(:disabled) {
-  background: #dedede;
+  background: var(--pressed);
 }
 .context-menu button:disabled {
   opacity: 1;
-  color: #a0a0a0;
+  color: var(--text-disabled);
 }
 .context-menu-shortcut {
-  color: #5e5e5e;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .context-menu button:disabled .context-menu-shortcut {
-  color: #a0a0a0;
+  color: var(--text-disabled);
 }
 /* 右键按在左栏 / 图片上到菜单弹出为止：命中落到下面的正文（hooks/useContextMenu.ts）。 */
 .context-target .margin-gutter,
@@ -1288,10 +1497,10 @@ input:focus-visible {
 .context-menu-separator {
   height: 1px;
   margin: 4px -4px;
-  background: #e5e5e5;
+  background: var(--menu-divider);
 }
 .export-menu summary:focus-visible {
-  outline: 2px solid #0067c0;
+  outline: 2px solid var(--focus);
 }
 @media (max-width: 760px) {
   .toolbar {
@@ -1318,28 +1527,28 @@ input:focus-visible {
 }
 .dialog-actions button {
   min-width: 72px;
-  border-color: #d1d1d1;
-  background: #fff;
+  border-color: var(--border-control);
+  background: var(--surface-control);
 }
 .dialog-actions button:hover {
-  background: #f0f0f0;
+  background: var(--surface-tile);
 }
 .dialog-actions button.primary {
-  border-color: #0067c0;
-  background: #0067c0;
-  color: #fff;
+  border-color: var(--focus);
+  background: var(--accent-fill);
+  color: var(--accent-text);
 }
 .dialog-actions button.primary:hover {
-  background: #1975c5;
+  background: var(--accent-hover);
 }
 .settings-dialog {
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-dialog);
   border-radius: 6px;
   padding: 16px 20px;
   width: min(440px, 94vw);
-  background: #f9f9f9;
+  background: var(--surface);
   color: inherit;
-  box-shadow: 0 8px 24px #0002;
+  box-shadow: 0 8px 24px var(--dialog-shadow);
 }
 /* 打开时焦点在对话框本身（openSettings），不画焦点环。 */
 .settings-dialog:focus {
@@ -1357,19 +1566,65 @@ input:focus-visible {
   gap: 10px 12px;
   margin-bottom: 18px;
 }
-.settings-dialog input {
+.settings-dialog input,
+.settings-dialog select {
+  font: inherit;
   min-width: 0;
   height: 28px;
   padding: 2px 8px;
-  border: 1px solid #d1d1d1;
-  border-bottom-color: #8a8a8a;
+  border: 1px solid var(--border-control);
+  border-bottom-color: var(--border-control-bottom);
   border-radius: 4px;
-  background: #fff;
+  background: var(--surface-control);
   color: inherit;
 }
-.settings-dialog input:focus-visible {
+.settings-dialog input:focus-visible,
+.settings-dialog select:focus-visible {
   outline: none;
-  border-bottom: 2px solid #0067c0;
+  border-bottom: 2px solid var(--focus);
+}
+.settings-dialog select {
+  width: 100%;
+  cursor: pointer;
+}
+.settings-font-status {
+  grid-column: 2;
+  margin: -4px 0 0;
+  color: var(--text-muted);
+}
+@supports (appearance: base-select) {
+  .settings-dialog select,
+  .settings-dialog select::picker(select) {
+    appearance: base-select;
+  }
+  .settings-dialog select::picker(select) {
+    max-height: min(280px, 60vh);
+    padding: 4px;
+    border: 1px solid var(--border-dialog);
+    border-radius: 6px;
+    color: var(--text);
+    background: var(--surface-control);
+    box-shadow: 0 8px 24px var(--dialog-shadow);
+  }
+  .settings-dialog optgroup {
+    padding: 4px;
+    color: var(--text-muted);
+  }
+  .settings-dialog option {
+    min-height: 28px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .settings-dialog option:hover,
+  .settings-dialog option:focus-visible {
+    background: var(--hover);
+  }
+  .settings-dialog option:checked {
+    color: var(--choice-text);
+    background: var(--choice-fill);
+  }
 }
 .settings-size {
   display: flex;
@@ -1384,12 +1639,12 @@ input:focus-visible {
 .settings-size button {
   min-width: 32px;
   padding: 3px 6px;
-  border-color: #e0e0e0;
+  border-color: var(--border-subtle);
 }
 .settings-size button.selected {
-  border-color: #0067c0;
-  background: #e5f0fa;
-  color: #0059a8;
+  border-color: var(--focus);
+  background: var(--choice-fill);
+  color: var(--choice-text);
 }
 /* 单选组（Choices）的标签与第一项对齐；单选一项一行。 */
 .settings-grid > span {
@@ -1401,6 +1656,17 @@ input:focus-visible {
   flex-direction: column;
   gap: 6px;
 }
+#settings-theme + .settings-choices {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 6px 12px;
+}
+#settings-theme + .settings-choices label {
+  white-space: nowrap;
+}
+#settings-theme + .settings-choices label:has(input[value="system"]) {
+  grid-column: 1;
+}
 .settings-choices label {
   display: flex;
   align-items: center;
@@ -1411,5 +1677,5 @@ input:focus-visible {
   margin: 0;
   padding: 0;
   border: none;
-  accent-color: #0067c0;
+  accent-color: var(--focus);
 }

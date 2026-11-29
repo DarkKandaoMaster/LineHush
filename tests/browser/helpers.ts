@@ -26,6 +26,7 @@ export interface DesktopOptions {
   recovered?: boolean;
   /** What read_settings hands out (normalized by the app); the defaults by default. */
   settings?: Record<string, unknown>;
+  installedFonts?: string[];
   /**
    * read_image: "png" answers every picture (a video's cover frame too) with a
    * 400×300 PNG; "fail" (the default) rejects, so tiles show their placeholder
@@ -271,6 +272,8 @@ export async function mockDesktop(page: Page, options: DesktopOptions = {}) {
             return { tab: `n${++state.newTabs}`, opened: opened(null), error: null };
           case "read_settings":
             return state.settings;
+          case "installed_fonts":
+            return options.installedFonts ?? ["微软雅黑"];
           case "write_settings":
             state.settings = args.settings;
             return;

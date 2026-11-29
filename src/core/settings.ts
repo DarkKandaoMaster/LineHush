@@ -9,6 +9,7 @@ export interface Settings {
    * MIN_FONT_SIZE..MAX_FONT_SIZE.
    */
   fontSizePt: number;
+  theme: Theme;
   /**
    * 打开文件（双击 .hush、再次启动时带文件）：在最近使用的窗口里开新标签页，
    * 还是开新窗口。Ctrl+O 不受影响。
@@ -63,6 +64,23 @@ export type OpenFile = "tab" | "window";
 const OPEN_FILE_VALUES: readonly OpenFile[] = ["tab", "window"];
 export type Startup = "newWindow" | "lastSession";
 const STARTUP_VALUES: readonly Startup[] = ["newWindow", "lastSession"];
+export const THEMES = [
+  { value: "light", label: "默认", scheme: "light" },
+  { value: "sakura", label: "樱花粉", scheme: "light" },
+  { value: "cream", label: "奶油黄", scheme: "light" },
+  { value: "mint", label: "薄荷绿", scheme: "light" },
+  { value: "dark", label: "暗色", scheme: "dark" },
+  { value: "graphite", label: "石墨青蓝", scheme: "dark" },
+  { value: "cyber-yellow", label: "赛博黄", scheme: "dark" },
+  { value: "system", label: "跟随系统", scheme: "system" },
+] as const;
+export type Theme = (typeof THEMES)[number]["value"];
+
+export function resolveTheme(theme: Theme, prefersDark: boolean) {
+  const value = theme === "system" ? (prefersDark ? "dark" : "light") : theme;
+  const scheme = THEMES.find((item) => item.value === value)?.scheme;
+  return { value, scheme: scheme === "dark" ? "dark" : "light" } as const;
+}
 
 /**
  * Rust stores settings.json as it is and only reads `openFile`, `startup` and
@@ -74,6 +92,7 @@ const STARTUP_VALUES: readonly Startup[] = ["newWindow", "lastSession"];
 export const DEFAULT_SETTINGS: Settings = {
   fontFamily: "微软雅黑",
   fontSizePt: 10,
+  theme: "light",
   openFile: "tab",
   startup: "newWindow",
   caretWidth: "thin",
@@ -95,14 +114,14 @@ const FALLBACK_FONTS = [
 
 /**
  * Any stored or typed value made valid: size rounded to 0.1 and clamped, an
- * empty font is the default, an unknown `openFile`, `startup`, `caretWidth`,
- * `selectionCorners`, `marginSelection` or `defaultFileName` is the default;
+ * empty font uses the default, and unknown options use their defaults;
  * `checkUpdates` is off only when it is `false`.
  */
 export function normalizeSettings(value: unknown): Settings {
   const input = (typeof value === "object" && value !== null ? value : {}) as {
     fontFamily?: unknown;
     fontSizePt?: unknown;
+    theme?: unknown;
     openFile?: unknown;
     startup?: unknown;
     caretWidth?: unknown;
@@ -115,10 +134,13 @@ export function normalizeSettings(value: unknown): Settings {
     typeof input.fontFamily === "string" ? input.fontFamily.trim() : "";
   const size = Number(input.fontSizePt);
   return {
-    fontFamily: family || DEFAULT_SETTINGS.fontFamily,
+    fontFamily: family === "Maple Mono Normal CN（无 Hinting）"
+      ? "Maple Mono Normal CN"
+      : family || DEFAULT_SETTINGS.fontFamily,
     fontSizePt: Number.isFinite(size)
       ? Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size * 10) / 10))
       : DEFAULT_SETTINGS.fontSizePt,
+    theme: THEMES.find(({ value }) => value === input.theme)?.value ?? DEFAULT_SETTINGS.theme,
     openFile: OPEN_FILE_VALUES.find((value) => value === input.openFile) ??
       DEFAULT_SETTINGS.openFile,
     startup: STARTUP_VALUES.find((value) => value === input.startup) ??
@@ -156,6 +178,15 @@ export function cssFontFamily(fontFamily: string) {
   if (/[,"']/.test(fontFamily)) return fontFamily;
   const font =
     FONT_ALIASES[fontFamily.replace(/\s+/g, " ").toLowerCase()] ?? fontFamily;
+  return withFontFallbacks(font);
+}
+
+/** Installed family names with CSS punctuation are saved as quoted font lists. */
+export function installedFontValue(name: string) {
+  return /[,"'\\]/.test(name) ? withFontFallbacks(name) : name;
+}
+
+function withFontFallbacks(font: string) {
   const fonts = [
     font,
     ...FALLBACK_FONTS.filter(
@@ -163,7 +194,7 @@ export function cssFontFamily(fontFamily: string) {
     ),
   ];
   return fonts
-    .map((name) => (name === "sans-serif" ? name : `"${name}"`))
+    .map((name) => (name === "sans-serif" ? name : `"${name.replace(/["\\]/g, "\\$&")}"`))
     .join(", ");
 }
 

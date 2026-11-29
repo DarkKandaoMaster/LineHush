@@ -4,6 +4,7 @@ import {
   DEFAULT_SETTINGS,
   applySettings,
   cssFontFamily,
+  installedFontValue,
   normalizeSettings,
 } from "../../src/core/settings.ts";
 import {
@@ -16,6 +17,7 @@ test("设置规范化：字号（pt）保留一位小数并限制在 6–30，�
   assert.deepEqual(DEFAULT_SETTINGS, {
     fontFamily: "微软雅黑",
     fontSizePt: 10,
+    theme: "light",
     openFile: "tab",
     startup: "newWindow",
     caretWidth: "thin",
@@ -29,6 +31,7 @@ test("设置规范化：字号（pt）保留一位小数并限制在 6–30，�
   assert.deepEqual(normalizeSettings({ fontFamily: "  Consolas ", fontSizePt: 11.6 }), {
     fontFamily: "Consolas",
     fontSizePt: 11.6,
+    theme: "light",
     openFile: "tab",
     startup: "newWindow",
     caretWidth: "thin",
@@ -54,12 +57,13 @@ test("打开文件：只认 tab / window，其他值取默认 tab，不影响其
     assert.equal(normalizeSettings({ openFile: value }).openFile, "tab");
   assert.deepEqual(
     normalizeSettings({ fontFamily: "宋体", fontSizePt: 12, openFile: "新窗口" }),
-    { fontFamily: "宋体", fontSizePt: 12, openFile: "tab", startup: "newWindow", caretWidth: "thin", selectionCorners: "rounded", marginSelection: "line", defaultFileName: "date", checkUpdates: true },
+    { fontFamily: "宋体", fontSizePt: 12, theme: "light", openFile: "tab", startup: "newWindow", caretWidth: "thin", selectionCorners: "rounded", marginSelection: "line", defaultFileName: "date", checkUpdates: true },
   );
   // 已规范化的值再规范化不变（设置广播到其他窗口时会再走一遍）。
   const settings = {
     fontFamily: "Consolas",
     fontSizePt: 10.5,
+    theme: "light",
     openFile: "window",
     startup: "lastSession",
     caretWidth: "thick",
@@ -71,6 +75,13 @@ test("打开文件：只认 tab / window，其他值取默认 tab，不影响其
   assert.deepEqual(normalizeSettings(settings), settings);
 });
 
+test("主题：旧设置和无效值使用浅色，保存的暗色模式与跟随系统可以读回", () => {
+  for (const theme of [undefined, null, "暗色", 1])
+    assert.equal(normalizeSettings({ theme }).theme, "light");
+  for (const theme of ["light", "dark", "system"])
+    assert.equal(normalizeSettings({ theme }).theme, theme);
+});
+
 test("启动时：只认 newWindow / lastSession，其他值取默认 newWindow，不影响其他字段", () => {
   assert.equal(normalizeSettings({ startup: "lastSession" }).startup, "lastSession");
   assert.equal(normalizeSettings({ startup: "newWindow" }).startup, "newWindow");
@@ -79,12 +90,13 @@ test("启动时：只认 newWindow / lastSession，其他值取默认 newWindow�
     assert.equal(normalizeSettings({ startup: value }).startup, "newWindow");
   assert.deepEqual(
     normalizeSettings({ fontSizePt: 12, openFile: "window", startup: "恢复" }),
-    { fontFamily: "微软雅黑", fontSizePt: 12, openFile: "window", startup: "newWindow", caretWidth: "thin", selectionCorners: "rounded", marginSelection: "line", defaultFileName: "date", checkUpdates: true },
+    { fontFamily: "微软雅黑", fontSizePt: 12, theme: "light", openFile: "window", startup: "newWindow", caretWidth: "thin", selectionCorners: "rounded", marginSelection: "line", defaultFileName: "date", checkUpdates: true },
   );
   // 没有 startup：取默认。
   assert.deepEqual(normalizeSettings({ fontFamily: "宋体", fontSizePt: 12 }), {
     fontFamily: "宋体",
     fontSizePt: 12,
+    theme: "light",
     openFile: "tab",
     startup: "newWindow",
     caretWidth: "thin",
@@ -112,6 +124,7 @@ test("光标粗细：只认 thin / medium / thick，缺省或其他值取默认 
     {
       fontFamily: "微软雅黑",
       fontSizePt: 12,
+      theme: "light",
       openFile: "tab",
       startup: "lastSession",
       caretWidth: "thin",
@@ -156,6 +169,7 @@ test("选区边角：只认 square / rounded，缺省或其他值取默认 round
     {
       fontFamily: "微软雅黑",
       fontSizePt: 12,
+      theme: "light",
       openFile: "tab",
       startup: "newWindow",
       caretWidth: "thick",
@@ -257,6 +271,10 @@ test("设置写成 CSS 变量：单个字体名加引号与回退字体，字体
     '"Consolas", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif',
   );
   assert.equal(cssFontFamily('Consolas, "SimSun"'), 'Consolas, "SimSun"');
+  assert.equal(normalizeSettings({ fontFamily: "Maple Mono Normal CN（无 Hinting）" }).fontFamily, "Maple Mono Normal CN");
+  const unusualName = 'Example "Serif", SC';
+  assert.equal(cssFontFamily(installedFontValue(unusualName)),
+    '"Example \\"Serif\\", SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif');
   const style = {};
   applySettings({ setProperty: (name, value) => (style[name] = value) }, {
     fontFamily: "SimSun",

@@ -75,6 +75,8 @@ export function useDialogs(options: Options) {
       if (event.key !== "Escape" || event.isComposing) return;
       const kind = ORDER.find((kind) => dialogs[kind].current?.open);
       if (!kind) return;
+      if (kind === "settings" && dialogs.settings.current?.querySelector("select:is(:open)"))
+        return;
       event.preventDefault();
       if (kind === "update" && latest.current.updateBusy) return;
       dismiss(kind);

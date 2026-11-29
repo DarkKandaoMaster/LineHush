@@ -340,6 +340,7 @@ export const revealInExplorer = (path: string) =>
   invoke<void>("reveal_in_explorer", { path });
 /** The stored settings, or the defaults when the file is missing or damaged; normalize before use. */
 export const readSettings = () => invoke<Settings>("read_settings");
+export const installedFonts = () => invoke<string[]>("installed_fonts");
 export const writeSettings = (settings: Settings) =>
   invoke<void>("write_settings", { settings });
 /**

@@ -158,6 +158,7 @@ export default function App() {
       />
       <SettingsDialog
         dialogRef={settingsDialog}
+        open={dialogs.top === "settings"}
         settings={settings.settings}
         onChange={settings.update}
         onReset={settings.reset}
